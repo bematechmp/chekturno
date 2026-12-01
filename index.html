@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CHECKINTURNO | ELGIN MANAUS</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root{
+      --nav:#133b5c;--nav2:#1f4e78;--blue:#2563eb;--bg:#f4f7fb;--card:#fff;
+      --text:#172033;--muted:#64748b;--border:#dce4ef;--ok:#16803c;--nok:#c62828;
+      --warn:#b7791f;--shadow:0 10px 28px rgba(20,54,90,.10)
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    button,input,select,textarea{font:inherit}
+    .hidden{display:none!important}
+    .login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#102f49,#1f4e78 55%,#2f6f9f)}
+    .login-card{width:min(420px,100%);background:#fff;border-radius:20px;padding:30px;box-shadow:0 24px 70px rgba(0,0,0,.24)}
+    .brand{display:flex;gap:12px;align-items:center;margin-bottom:24px}
+    .logo{width:48px;height:48px;border-radius:14px;background:var(--nav);display:grid;place-items:center;color:#fff;font-weight:900}
+    .brand h1{font-size:23px;margin:0}
+    .brand p{margin:4px 0 0;color:var(--muted);font-size:13px}
+    label{display:block;font-size:12px;font-weight:800;color:#526174;margin:0 0 6px}
+    .field{margin-bottom:14px}
+    .input,.select,.textarea{width:100%;border:1px solid var(--border);border-radius:10px;padding:11px 12px;background:#fff;outline:none}
+    .input:focus,.select:focus,.textarea:focus{border-color:#5b8def;box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+    .textarea{min-height:76px;resize:vertical}
+    .btn{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer;background:#e8eef6;color:#173b5b}
+    .btn.primary{background:var(--blue);color:#fff}
+    .btn.success{background:var(--ok);color:#fff}
+    .btn.danger{background:var(--nok);color:#fff}
+    .btn.ghost{background:transparent;border:1px solid var(--border)}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .wide{width:100%}
+    .app{min-height:100vh}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:var(--nav);color:#fff;padding:18px 12px;z-index:20;overflow:auto}
+    .side-title{padding:8px 10px 20px;font-weight:900;font-size:20px}
+    .side-title small{display:block;color:#b8c9d8;font-size:11px;margin-top:3px}
+    .menu{display:grid;gap:6px}
+    .menu button{width:100%;text-align:left;border:0;background:transparent;color:#dce8f1;border-radius:10px;padding:12px;cursor:pointer;font-weight:700}
+    .menu button:hover,.menu button.active{background:#fff;color:var(--nav)}
+    .userbox{margin-top:22px;border-top:1px solid rgba(255,255,255,.15);padding:16px 10px;font-size:13px}
+    .userbox b{display:block}
+    .userbox span{color:#c7d7e4}
+    .main{margin-left:250px;min-height:100vh}
+    .topbar{height:66px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:10}
+    .topbar h2{margin:0;font-size:20px}
+    .content{padding:22px;max-width:1600px;margin:auto}
+    .page{display:none}
+    .page.active{display:block}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:15px;box-shadow:var(--shadow);padding:18px;margin-bottom:18px}
+    .card h3{margin:0 0 15px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+    .c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+    .kpi{background:#fff;border:1px solid var(--border);border-radius:14px;padding:17px}
+    .kpi span{color:var(--muted);font-size:12px;font-weight:800}
+    .kpi strong{display:block;font-size:28px;margin-top:7px}
+    .section-title{background:#e8f0f8;color:#173b5b;padding:10px 12px;border-radius:9px;font-weight:900;margin:18px 0 12px}
+    .checks{display:grid;gap:10px}
+    .check-row{display:grid;grid-template-columns:42px minmax(230px,1fr) 180px minmax(230px,1fr);gap:10px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:10px;transition:border-color .15s,background .15s}
+    .check-row.missing{border-color:var(--nok);background:#fff5f5}
+    .check-num{width:34px;height:34px;border-radius:50%;background:#e9f1fb;color:#17446b;display:grid;place-items:center;font-weight:900}
+    .seg{display:flex;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+    .seg label{margin:0;flex:1}
+    .seg input{display:none}
+    .seg span{display:block;text-align:center;padding:9px 5px;cursor:pointer;background:#fff;font-weight:800}
+    .seg input:checked+span.ok{background:#daf5e3;color:#0d6a2c}
+    .seg input:checked+span.nok{background:#ffe0e0;color:#a81f1f}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+    .toolbar .field{margin:0;min-width:145px}
+    .tablewrap{overflow:auto;border:1px solid var(--border);border-radius:12px}
+    .table{width:100%;border-collapse:collapse;min-width:1000px}
+    .table th{background:#eaf1f8;color:#25445f;text-align:left;font-size:12px;padding:11px;white-space:nowrap}
+    .table td{padding:10px;border-top:1px solid var(--border);font-size:13px}
+    .badge{display:inline-block;padding:5px 8px;border-radius:999px;font-size:11px;font-weight:900;background:#edf2f7}
+    .badge.ok{background:#dff4e6;color:#146a31}
+    .badge.nok{background:#ffe1e1;color:#a92222}
+    .badge.warn{background:#fff0d4;color:#8a5a00}
+    .actions{display:flex;gap:6px}
+    .muted{color:var(--muted)}
+    .modal{position:fixed;inset:0;background:rgba(7,22,36,.58);z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
+    .modal.open{display:flex}
+    .modal-box{background:#fff;width:min(1000px,100%);max-height:92vh;overflow:auto;border-radius:16px;padding:20px}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .toast{position:fixed;right:20px;bottom:20px;z-index:200;background:#172b3d;color:#fff;padding:13px 16px;border-radius:10px;box-shadow:var(--shadow);display:none;max-width:400px;font-weight:600}
+    .toast.show{display:block}
+    .toast.error{background:#a82323}
+    .spinner{width:18px;height:18px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;display:inline-block;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .mobile-btn{display:none}
+    .pdf-sheet{background:#fff;border:1px solid #aaa;padding:18px;max-width:850px;margin:auto}
+    .pdf-title{background:#163a5f;color:#fff;text-align:center;font-weight:900;padding:12px}
+    .pdf-grid{width:100%;border-collapse:collapse;table-layout:fixed}
+    .pdf-grid td,.pdf-grid th{border:1px solid #777;padding:6px;font-size:12px;word-wrap:break-word}
+    .pdf-grid th{background:#1f4e78;color:#fff;text-align:center}
+    .pdf-section{background:#1f4e78!important;color:#fff;font-weight:900;text-align:center}
+    .pdf-label{background:#f2f2f2;font-weight:800}
+    .pdf-rule{background:#fce4d6;color:#9c0006;font-weight:800;padding:8px}
+    @media(max-width:1050px){
+      .kpis{grid-template-columns:repeat(2,1fr)}
+      .check-row{grid-template-columns:42px 1fr}
+      .check-row>.seg,.check-row>.input{grid-column:2}
+      .c2,.c3,.c4,.c6,.c8{grid-column:span 6}
+    }
+    @media(max-width:760px){
+      .sidebar{transform:translateX(-100%);transition:.2s}
+      .sidebar.open{transform:none}
+      .main{margin-left:0}
+      .mobile-btn{display:inline-flex}
+      .content{padding:12px}
+      .topbar{padding:0 12px}
+      .grid{grid-template-columns:1fr}
+      .c2,.c3,.c4,.c6,.c8,.c12{grid-column:1}
+      .kpis{grid-template-columns:1fr 1fr}
+      .check-row{grid-template-columns:34px 1fr}
+      .toolbar{display:grid;grid-template-columns:1fr}
+      .toolbar .field{min-width:0}
+      .card{padding:13px}
+    }
+  </style>
+</head>
+<body>
+
+<div id="loginView" class="login">
+  <div class="login-card">
+    <div class="brand">
+      <div class="logo">CI</div>
+      <div>
+        <h1>CHECKINTURNO</h1>
+        <p>Checklist de início de turno • ELGIN MANAUS</p>
+      </div>
+    </div>
+    <form id="loginForm">
+      <div class="field">
+        <label>USUÁRIO</label>
+        <input id="loginUser" class="input" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label>SENHA</label>
+        <input id="loginPass" class="input" type="password" autocomplete="current-password" required>
+      </div>
+      <button id="loginBtn" class="btn primary wide" type="submit">Entrar</button>
+      <p class="muted" style="font-size:11px;margin:12px 0 0">Acesso validado na aba USERS do Google Sheets. Usuários e permissões são administrados diretamente na planilha.</p>
+    </form>
+  </div>
+</div>
+
+<div id="appView" class="app hidden">
+  <aside id="sidebar" class="sidebar">
+    <div class="side-title">CHECKINTURNO<small>ELGIN MANAUS • CD &amp; FÁBRICA</small></div>
+    <nav class="menu">
+      <button data-page="dashboard">▦ Dashboard</button>
+      <button data-page="novo" data-roles="ADMIN,LIDER">＋ Novo checklist</button>
+      <button data-page="registros">☷ Registros</button>
+      <button data-page="pendencias">⚠ Pendências</button>
+      <button data-page="pdf">⇩ Gerar PDF</button>
+    </nav>
+    <div class="userbox">
+      <b id="sideUser"></b>
+      <span id="sideRole"></span><br><br>
+      <button class="btn ghost wide" onclick="sair()" style="color:#fff">Sair</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn mobile-btn" onclick="toggleMenu()">☰</button>
+        <h2 id="pageTitle">Dashboard</h2>
+      </div>
+      <span id="clock" class="muted"></span>
+    </header>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="page">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field" style="min-width:220px">
+              <label>CENTRO OPERACIONAL</label>
+              <select id="dCentro" class="select" onchange="loadDashboard()">
+                <option value="">Todos (CD + Fábrica)</option>
+                <option value="CD ELGIN MANAUS">CD ELGIN MANAUS</option>
+                <option value="FÁBRICA ELGIN MANAUS">FÁBRICA ELGIN MANAUS</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>DATA INICIAL</label>
+              <input id="dIni" type="date" class="input">
+            </div>
+            <div class="field">
+              <label>DATA FINAL</label>
+              <input id="dFim" type="date" class="input">
+            </div>
+            <button class="btn primary" onclick="loadDashboard()">Filtrar</button>
+            <button class="btn" onclick="limparFiltroDash()">Limpar</button>
+          </div>
+        </div>
+        <div id="kpis" class="kpis"></div>
+        <div class="grid">
+          <div class="card c6">
+            <h3>Checklists por turno</h3>
+            <canvas id="chartTurnos"></canvas>
+          </div>
+          <div class="card c6">
+            <h3>Itens com maior NOK</h3>
+            <canvas id="chartNok"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- NOVO CHECKLIST -->
+      <section id="page-novo" class="page">
+        <form id="checklistForm" novalidate>
+          <div class="card">
+            <h3>Novo checklist</h3>
+            <div class="grid">
+              <div class="field c3">
+                <label>CENTRO *</label>
+                <select name="CENTRO" class="select" required>
+                  <option value="">Selecione o centro</option>
+                  <option value="CD ELGIN MANAUS">CD ELGIN MANAUS</option>
+                  <option value="FÁBRICA ELGIN MANAUS">FÁBRICA ELGIN MANAUS</option>
+                </select>
+              </div>
+              <div class="field c3">
+                <label>DATA DA OPERAÇÃO *</label>
+                <input name="DATA_OPERACAO" type="date" class="input" required>
+              </div>
+              <div class="field c3">
+                <label>TURNO *</label>
+                <select name="TURNO" class="select" required>
+                  <option value="">Selecione</option>
+                  <option>1º TURNO</option>
+                  <option>2º TURNO</option>
+                  <option>3º TURNO</option>
+                </select>
+              </div>
+              <div class="field c3">
+                <label>HORÁRIO DE INÍCIO *</label>
+                <input name="HORARIO_INICIO" type="time" class="input" required>
+              </div>
+
+              <div class="field c4">
+                <label>LÍDER RESPONSÁVEL *</label>
+                <input name="LIDER_RESPONSAVEL" class="input" required>
+              </div>
+              <div class="field c2">
+                <label>EFETIVO PREVISTO *</label>
+                <input id="previsto" name="EFETIVO_PREVISTO" type="number" min="0" class="input" required>
+              </div>
+              <div class="field c2">
+                <label>EFETIVO AUSENTE *</label>
+                <input id="ausente" name="EFETIVO_AUSENTE" type="number" min="0" value="0" class="input" required>
+              </div>
+              <div class="field c2">
+                <label>EFETIVO REAL</label>
+                <input id="real" class="input" readonly>
+              </div>
+              <div class="field c2">
+                <label>STATUS</label>
+                <select name="STATUS_REGISTRO" class="select">
+                  <option value="CONCLUIDO">CONCLUÍDO</option>
+                  <option value="RASCUNHO">RASCUNHO</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="section-title">ITENS DE VERIFICAÇÃO (15 ITENS OBRIGATÓRIOS: OK OU NOK)</div>
+            <div id="checksBox" class="checks"></div>
+
+            <div class="section-title">META DO TURNO</div>
+            <div class="grid">
+              <div class="field c3">
+                <label>VOLUME PREVISTO</label>
+                <input name="VOLUME_PREVISTO" type="number" min="0" class="input">
+              </div>
+              <div class="field c3">
+                <label>VOLUME/HH META</label>
+                <input name="VOLUME_HH_META" type="number" min="0" step="any" class="input">
+              </div>
+              <div class="field c3">
+                <label>DOCAS EM OPERAÇÃO (MÁX. 14)</label>
+                <input name="DOCAS_EM_OPERACAO" type="number" min="0" max="14" class="input">
+              </div>
+              <div class="field c12">
+                <label>OBSERVAÇÃO GERAL</label>
+                <textarea name="OBSERVACAO_GERAL" class="textarea"></textarea>
+              </div>
+            </div>
+
+            <div class="section-title">PENDÊNCIA / PLANO DE AÇÃO (OBRIGATÓRIO SE HOUVER ITEM NOK)</div>
+            <div class="grid">
+              <div class="field c6">
+                <label>PENDÊNCIA / DESVIO</label>
+                <textarea id="pendenciaDesvio" name="PENDENCIA_DESVIO" class="textarea" placeholder="Descreva a ação corretiva para os itens marcados como NOK"></textarea>
+              </div>
+              <div class="field c3">
+                <label>RESPONSÁVEL</label>
+                <input id="responsavelPendencia" name="RESPONSAVEL_PENDENCIA" class="input">
+              </div>
+              <div class="field c3">
+                <label>PRAZO</label>
+                <input id="prazoPendencia" name="PRAZO_PENDENCIA" type="datetime-local" min="2025-01-01T00:00" max="2035-12-31T23:59" class="input">
+              </div>
+            </div>
+
+            <div class="section-title">LIBERAÇÃO DA OPERAÇÃO</div>
+            <div class="grid">
+              <div class="field c3">
+                <label>OPERAÇÃO LIBERADA *</label>
+                <select name="OPERACAO_LIBERADA" class="select" required>
+                  <option value="">Selecione</option>
+                  <option value="SIM">SIM</option>
+                  <option value="NAO">NÃO</option>
+                  <option value="PARCIAL">PARCIAL</option>
+                </select>
+              </div>
+              <div class="field c3">
+                <label>HORÁRIO DA LIBERAÇÃO</label>
+                <input name="HORARIO_LIBERACAO" type="time" class="input">
+              </div>
+              <div class="field c6">
+                <label>LIBERADO POR</label>
+                <input name="LIBERADO_POR" class="input">
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:10px">
+              <button type="button" class="btn" onclick="resetForm()">Limpar</button>
+              <button id="saveBtn" type="submit" class="btn success">Salvar checklist</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- REGISTROS -->
+      <section id="page-registros" class="page">
+        <div class="card">
+          <h3>Registros</h3>
+          <div id="recordFilters" class="toolbar">
+            <div class="field">
+              <label>CENTRO</label>
+              <select id="fCentro" class="select">
+                <option value="">Todos</option>
+                <option value="CD ELGIN MANAUS">CD ELGIN MANAUS</option>
+                <option value="FÁBRICA ELGIN MANAUS">FÁBRICA ELGIN MANAUS</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>ID</label>
+              <input id="fId" class="input">
+            </div>
+            <div class="field">
+              <label>DATA INICIAL</label>
+              <input id="fIni" type="date" class="input">
+            </div>
+            <div class="field">
+              <label>DATA FINAL</label>
+              <input id="fFim" type="date" class="input">
+            </div>
+            <div class="field">
+              <label>TURNO</label>
+              <select id="fTurno" class="select">
+                <option value="">Todos</option>
+                <option>1º TURNO</option>
+                <option>2º TURNO</option>
+                <option>3º TURNO</option>
+              </select>
+            </div>
+            <button class="btn primary" onclick="carregarRegistros()">Buscar</button>
+          </div>
+        </div>
+        <div class="card">
+          <div id="recordsTable"></div>
+        </div>
+      </section>
+
+      <!-- PENDÊNCIAS -->
+      <section id="page-pendencias" class="page">
+        <div class="card">
+          <h3>Pendências e itens NOK</h3>
+          <div class="toolbar">
+            <div class="field" style="min-width:220px">
+              <label>CENTRO</label>
+              <select id="pCentro" class="select" onchange="carregarPendencias()">
+                <option value="">Todos</option>
+                <option value="CD ELGIN MANAUS">CD ELGIN MANAUS</option>
+                <option value="FÁBRICA ELGIN MANAUS">FÁBRICA ELGIN MANAUS</option>
+              </select>
+            </div>
+            <button class="btn primary" onclick="carregarPendencias()">Atualizar</button>
+          </div>
+        </div>
+        <div class="card">
+          <div id="pendingTable"></div>
+        </div>
+      </section>
+
+      <!-- GERAR PDF -->
+      <section id="page-pdf" class="page">
+        <div class="card">
+          <h3>Gerar checklist em PDF</h3>
+          <div class="toolbar">
+            <div class="field" style="min-width:280px">
+              <label>ID_REGISTRO</label>
+              <input id="pdfId" class="input" placeholder="Ex.: CHK-20261201-0001">
+            </div>
+            <button class="btn primary" onclick="buscarPdf()">Buscar registro</button>
+            <button id="pdfBtn" class="btn success" onclick="baixarPdf()" disabled>Baixar PDF</button>
+          </div>
+        </div>
+        <div id="pdfPreview" class="pdf-sheet hidden"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="detailModal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Detalhes do registro</h3>
+      <button class="btn" onclick="closeModal()">Fechar</button>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const CHECKS = [
+  ['DDS realizado / equipe com EPI', 'DDS_OBSERVACAO'],
+  ['Efetivo suficiente para operação', 'EFETIVO_OBSERVACAO'],
+  ['Empilhadeiras disponíveis e operacionais', 'EMPILHADEIRAS_OBSERVACAO'],
+  ['Paleteiras disponíveis e operacionais', 'PALETEIRAS_OBSERVACAO'],
+  ['Matrins disponíveis e operacionais', 'MATRIN_OBSERVACAO'],
+  ['Coletores funcionando', 'COLETORES_OBSERVACAO'],
+  ['Impressoras funcionando', 'IMPRESSORAS_OBSERVACAO'],
+  ['Docas liberadas e seguras', 'DOCAS_OBSERVACAO'],
+  ['Grade de carregamento conferida', 'GRADE_OBSERVACAO'],
+  ['Veículos / containers previstos confirmados', 'VEICULOS_OBSERVACAO'],
+  ['Remessas, picking e faturamento verificados', 'REMESSAS_OBSERVACAO'],
+  ['Recebimentos do turno programados', 'RECEBIMENTOS_OBSERVACAO'],
+  ['Inventário / pendências de estoque verificados', 'INVENTARIO_OBSERVACAO'],
+  ['Meta de volume e produtividade definida', 'META_OBSERVACAO'],
+  ['Prioridades e riscos alinhados com a equipe', 'PRIORIDADES_OBSERVACAO']
+];
+
+let session = null, currentPdfId = '', chartTurnos = null, chartNok = null;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const API_URL = 'https://script.google.com/macros/s/AKfycbwGE8zMpL3ijixUaIWQwZQAIxIqytZxMRScTBZzYI5yXmycfiu7TS61nMMrETdYvN7rPw/exec';
+
+async function apiGet(params, timeout = 30000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    const url = API_URL + '?' + new URLSearchParams(params).toString();
+    const response = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store', signal: controller.signal });
+    const text = await response.text();
+    let data;
+    try { data = JSON.parse(text); } catch (e) { throw new Error('Resposta inválida do Google Apps Script. Atualize a implantação.'); }
+    if (data.status === 'error') throw Object.assign(new Error(data.message || 'Erro na API.'), { code: data.code });
+    return data;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('Tempo esgotado ao conectar com Google Sheets.');
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function apiPost(payload, timeout = 45000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    const text = await response.text();
+    let data;
+    try { data = JSON.parse(text); } catch (e) { throw new Error('Resposta inválida do Google Apps Script. Atualize a implantação.'); }
+    if (data.status === 'error') throw Object.assign(new Error(data.message || 'Erro na API.'), { code: data.code });
+    return data;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('Tempo esgotado ao conectar com Google Sheets.');
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function gas(fn, ...args) {
+  const map = {
+    login: () => apiPost({ action: 'login', user: args[0], pass: args[1] }).then(r => ({
+      ok: true, token: r.token, user: r.user, permission: r.permission || r.permisos, expiresIn: r.expiresIn
+    })),
+    logout: () => apiGet({ action: 'logout', token: args[0] }),
+    getSession: () => apiGet({ action: 'session', token: args[0] }).then(r => ({
+      user: r.user, permission: r.permission || r.permisos
+    })),
+    salvarChecklist: () => apiPost({
+      action: 'create',
+      token: args[0],
+      requestId: (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '_' + Math.random()),
+      payload: args[1]
+    }),
+    atualizarChecklist: () => apiPost({ action: 'update', token: args[0], idRegistro: args[1], payload: args[2] }),
+    buscarRegistro: () => apiGet({ action: 'get_record', token: args[0], idRegistro: args[1] }).then(r => r.data),
+    listarRegistros: () => apiGet({ action: 'records', token: args[0], ...(args[1] || {}) }).then(r => r.data || []),
+    listarPendencias: () => apiGet({ action: 'pending', token: args[0], ...(args[1] || {}) }).then(r => r.data || []),
+    obterDashboard: () => apiGet({ action: 'dashboard', token: args[0], ...(args[1] || {}) }).then(r => r.data || {}),
+    gerarPdfChecklist: () => apiPost({ action: 'generate_pdf', token: args[0], idRegistro: args[1] })
+  };
+  if (!map[fn]) return Promise.reject(new Error('Função de API não configurada: ' + fn));
+  return map[fn]().catch(err => {
+    if (err.code === 'SESSION_EXPIRED') {
+      localStorage.removeItem('ci_token');
+      session = null;
+      setTimeout(() => location.reload(), 800);
+    }
+    throw err;
+  });
+}
+
+function toast(msg, error = false) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (error ? ' error' : '');
+  setTimeout(() => t.className = 'toast', 4600);
+}
+
+function escapeHtml(v) {
+  return String(v ?? '').replace(/[&<>'"]/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  }[c]));
+}
+
+function token() {
+  return localStorage.getItem('ci_token') || '';
+}
+
+function setBusy(btn, busy, text) {
+  if (!btn) return;
+  if (busy) {
+    btn.dataset.text = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner"></span> ' + (text || 'Processando');
+    btn.disabled = true;
+  } else {
+    btn.innerHTML = btn.dataset.text || btn.innerHTML;
+    btn.disabled = false;
+  }
+}
+
+function makeChecks() {
+  $('#checksBox').innerHTML = CHECKS.map((c, i) => `
+    <div class="check-row" id="row-check-${i}">
+      <div class="check-num">${i + 1}</div>
+      <b>${c[0]} *</b>
+      <div class="seg">
+        ${['OK', 'NOK'].map(v => `
+          <label>
+            <input type="radio" name="${c[0]}" value="${v}" onchange="onCheckChange(${i}, '${v}')">
+            <span class="${v === 'OK' ? 'ok' : 'nok'}">${v}</span>
+          </label>
+        `).join('')}
+      </div>
+      <input name="${c[1]}" id="obs-${i}" class="input" placeholder="Observação">
+    </div>
+  `).join('');
+}
+
+function onCheckChange(idx, val) {
+  const row = $('#row-check-' + idx);
+  const obs = $('#obs-' + idx);
+  if (row) row.classList.remove('missing');
+  if (obs) {
+    obs.placeholder = val === 'NOK' ? 'Observação obrigatória (item NOK) *' : 'Observação';
+  }
+}
+
+const QUEUE_KEY = 'ci_pending_checklists';
+function getQueue() {
+  try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; }
+}
+function setQueue(q) {
+  localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+}
+async function retryQueue() {
+  if (!session || !navigator.onLine) return;
+  const q = getQueue(), left = [];
+  for (const item of q) {
+    try { await apiPost({ ...item, token: token() }); } catch (e) { left.push(item); }
+  }
+  setQueue(left);
+  if (q.length && !left.length) toast('Registros pendentes enviados ao Google Sheets.');
+}
+window.addEventListener('online', retryQueue);
+
+async function init() {
+  makeChecks();
+  apiGet({ action: 'health' }).catch(e => toast('API indisponível: ' + e.message, true));
+  const saved = token();
+  if (saved) {
+    try {
+      session = await gas('getSession', saved);
+      openApp();
+    } catch (e) {
+      localStorage.removeItem('ci_token');
+    }
+  }
+  setDate();
+  updateClock();
+  setInterval(updateClock, 1000);
+}
+
+function setDate() {
+  const d = new Date();
+  const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const el = document.querySelector('[name="DATA_OPERACAO"]');
+  if (el && !el.value) el.value = iso;
+}
+
+function updateClock() {
+  const d = new Date();
+  $('#clock').textContent = d.toLocaleString('pt-BR', { timeZone: 'America/Manaus' });
+}
+
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = $('#loginBtn');
+  setBusy(b, true, 'Entrando');
+  try {
+    const r = await gas('login', $('#loginUser').value, $('#loginPass').value);
+    session = r;
+    localStorage.setItem('ci_token', r.token);
+    openApp();
+    toast('Acesso autorizado.');
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    setBusy(b, false);
+  }
+});
+
+function openApp() {
+  retryQueue();
+  $('#loginView').classList.add('hidden');
+  $('#appView').classList.remove('hidden');
+  $('#sideUser').textContent = session.user;
+  $('#sideRole').textContent = session.permission;
+  $$('[data-roles]').forEach(x => x.classList.toggle('hidden', !x.dataset.roles.split(',').includes(session.permission)));
+  showPage(session.permission === 'LIDER' ? 'novo' : 'dashboard');
+}
+
+async function sair() {
+  try { await gas('logout', token()); } catch (e) {}
+  localStorage.removeItem('ci_token');
+  location.reload();
+}
+
+function showPage(name) {
+  $$('.page').forEach(x => x.classList.remove('active'));
+  $('#page-' + name).classList.add('active');
+  $$('.menu button').forEach(x => x.classList.toggle('active', x.dataset.page === name));
+  $('#pageTitle').textContent = ({
+    dashboard: 'Dashboard',
+    novo: 'Novo checklist',
+    registros: 'Registros',
+    pendencias: 'Pendências',
+    pdf: 'Gerar PDF'
+  })[name];
+  $('#sidebar').classList.remove('open');
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'registros') carregarRegistros();
+  if (name === 'pendencias') carregarPendencias();
+}
+
+$$('.menu button[data-page]').forEach(b => b.onclick = () => showPage(b.dataset.page));
+function toggleMenu() { $('#sidebar').classList.toggle('open'); }
+
+function calcReal() {
+  const p = Number($('#previsto').value || 0), a = Number($('#ausente').value || 0);
+  $('#real').value = Math.max(0, p - a);
+}
+$('#previsto').oninput = calcReal;
+$('#ausente').oninput = calcReal;
+
+function formObject(form) {
+  return Object.fromEntries(new FormData(form).entries());
+}
+
+function resetForm() {
+  $('#checklistForm').reset();
+  setDate();
+  calcReal();
+  $$('#checksBox .check-row').forEach(r => r.classList.remove('missing'));
+  $$('#checksBox input[type=radio]').forEach(x => x.checked = false);
+  $$('#checksBox input.input').forEach(x => x.placeholder = 'Observação');
+}
+
+function validarFormulario(data) {
+  if (!data.CENTRO) return 'Selecione o centro operacional (CD ELGIN MANAUS ou FÁBRICA ELGIN MANAUS).';
+  if (!data.DATA_OPERACAO) return 'Informe a data da operação.';
+  if (!data.TURNO) return 'Selecione o turno.';
+  if (!data.HORARIO_INICIO) return 'Informe o horário de início.';
+  if (!String(data.LIDER_RESPONSAVEL || '').trim()) return 'Informe o líder responsável.';
+  if (data.EFETIVO_PREVISTO === '' || Number(data.EFETIVO_PREVISTO) < 0) return 'Informe o efetivo previsto.';
+  if (data.EFETIVO_AUSENTE === '' || Number(data.EFETIVO_AUSENTE) < 0) return 'Informe o efetivo ausente.';
+  if (Number(data.EFETIVO_AUSENTE) > Number(data.EFETIVO_PREVISTO)) return 'Efetivo ausente não pode ser maior que o efetivo previsto.';
+
+  let faltantes = [];
+  let nokSemObs = [];
+  let hasNok = false;
+
+  CHECKS.forEach((c, i) => {
+    const val = data[c[0]];
+    const row = $('#row-check-' + i);
+    if (!val) {
+      faltantes.push((i + 1) + '. ' + c[0]);
+      if (row) row.classList.add('missing');
+    } else {
+      if (row) row.classList.remove('missing');
+      if (val === 'NOK') {
+        hasNok = true;
+        if (!String(data[c[1]] || '').trim()) {
+          nokSemObs.push((i + 1) + '. ' + c[0]);
+          if (row) row.classList.add('missing');
+        }
+      }
+    }
+  });
+
+  if (faltantes.length > 0) {
+    const firstMissing = $('.check-row.missing');
+    if (firstMissing) firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return 'Responda todos os 15 itens obrigatórios (OK ou NOK). Falta marcar: ' + faltantes[0];
+  }
+
+  if (nokSemObs.length > 0) {
+    const firstMissing = $('.check-row.missing');
+    if (firstMissing) firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return 'Preencha a observação obrigatória do item NOK: ' + nokSemObs[0];
+  }
+
+  if (hasNok) {
+    if (!String(data.PENDENCIA_DESVIO || '').trim() ||
+        !String(data.RESPONSAVEL_PENDENCIA || '').trim() ||
+        !String(data.PRAZO_PENDENCIA || '').trim()) {
+      $('#pendenciaDesvio').focus();
+      return 'Todo item marcado como NOK exige preencher Pendência / Desvio, Responsável e Prazo.';
+    }
+  }
+
+  if (data.PRAZO_PENDENCIA) {
+    const m = String(data.PRAZO_PENDENCIA).match(/^(\d+)-/);
+    if (m && m[1].length !== 4) {
+      $('#prazoPendencia').focus();
+      return 'Ano inválido no campo Prazo da Pendência. Verifique a data informada.';
+    }
+  }
+
+  if (!data.OPERACAO_LIBERADA) return 'Selecione se a operação foi liberada (SIM, NÃO ou PARCIAL).';
+  if (data.OPERACAO_LIBERADA === 'SIM' && (!data.HORARIO_LIBERACAO || !String(data.LIBERADO_POR || '').trim())) {
+    return 'Informe horário e responsável pela liberação da operação.';
+  }
+
+  return null;
+}
+
+$('#checklistForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const data = formObject(e.target);
+  const erroValidacao = validarFormulario(data);
+  if (erroValidacao) {
+    toast(erroValidacao, true);
+    return;
+  }
+
+  const b = $('#saveBtn');
+  setBusy(b, true, 'Salvando');
+  try {
+    const r = await gas('salvarChecklist', token(), data);
+    toast('Registro ' + r.idRegistro + ' salvo no Google Sheets.');
+    resetForm();
+  } catch (err) {
+    if (!navigator.onLine || /fetch|conectar|rede|network/i.test(err.message)) {
+      const q = getQueue();
+      q.push({
+        action: 'create',
+        requestId: (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '_' + Math.random()),
+        payload: data
+      });
+      setQueue(q);
+      toast('Sem conexão: checklist salvo no dispositivo para envio posterior.', true);
+      resetForm();
+    } else {
+      toast(err.message, true);
+    }
+  } finally {
+    setBusy(b, false);
+  }
+});
+
+function limparFiltroDash() {
+  $('#dCentro').value = '';
+  $('#dIni').value = '';
+  $('#dFim').value = '';
+  loadDashboard();
+}
+
+async function loadDashboard() {
+  try {
+    const filters = {
+      centro: $('#dCentro').value,
+      dataInicial: $('#dIni').value,
+      dataFinal: $('#dFim').value
+    };
+    const d = await gas('obterDashboard', token(), filters);
+    $('#kpis').innerHTML = [
+      ['Checklists', d.totalChecklists],
+      ['Conformidade', d.conformidade + '%'],
+      ['Total NOK', d.totalNok],
+      ['Efetivo real', d.efetivoReal],
+      ['Liberadas', d.liberadas],
+      ['Não liberadas', d.naoLiberadas],
+      ['Ausentes', d.efetivoAusente],
+      ['Docas em operação', d.docasEmOperacao]
+    ].map(x => `<div class="kpi"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+
+    if (chartTurnos) chartTurnos.destroy();
+    if (chartNok) chartNok.destroy();
+
+    chartTurnos = new Chart($('#chartTurnos'), {
+      type: 'bar',
+      data: {
+        labels: Object.keys(d.porTurno),
+        datasets: [{ label: 'Checklists', data: Object.values(d.porTurno), backgroundColor: '#2563eb' }]
+      },
+      options: { responsive: true }
+    });
+
+    chartNok = new Chart($('#chartNok'), {
+      type: 'bar',
+      data: {
+        labels: Object.keys(d.nokPorItem),
+        datasets: [{ label: 'NOK', data: Object.values(d.nokPorItem), backgroundColor: '#c62828' }]
+      },
+      options: { indexAxis: 'y', responsive: true }
+    });
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function carregarRegistros() {
+  try {
+    const f = {
+      centro: $('#fCentro').value,
+      idRegistro: $('#fId').value,
+      dataInicial: $('#fIni').value,
+      dataFinal: $('#fFim').value,
+      turno: $('#fTurno').value,
+      limit: 500
+    };
+    const rows = await gas('listarRegistros', token(), f);
+    $('#recordsTable').innerHTML = recordsTable(rows);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+function recordsTable(rows) {
+  if (!rows.length) return '<p class="muted">Nenhum registro encontrado.</p>';
+  return `
+    <div class="tablewrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Data</th>
+            <th>Turno</th>
+            <th>Centro</th>
+            <th>Líder</th>
+            <th>Previsto</th>
+            <th>Ausentes</th>
+            <th>Real</th>
+            <th>OK</th>
+            <th>NOK</th>
+            <th>Liberação</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td><b>${escapeHtml(r.ID_REGISTRO)}</b></td>
+              <td>${escapeHtml(r.DATA_OPERACAO)}</td>
+              <td>${escapeHtml(r.TURNO)}</td>
+              <td>${escapeHtml(r.CENTRO)}</td>
+              <td>${escapeHtml(r.LIDER_RESPONSAVEL)}</td>
+              <td>${r.EFETIVO_PREVISTO || 0}</td>
+              <td>${r.EFETIVO_AUSENTE || 0}</td>
+              <td>${r.EFETIVO_REAL || 0}</td>
+              <td><span class="badge ok">${r.TOTAL_OK}</span></td>
+              <td><span class="badge nok">${r.TOTAL_NOK}</span></td>
+              <td>${badge(r.OPERACAO_LIBERADA)}</td>
+              <td class="actions">
+                <button class="btn" onclick="verDetalhe('${escapeHtml(r.ID_REGISTRO)}')">Ver</button>
+                <button class="btn success" onclick="goPdf('${escapeHtml(r.ID_REGISTRO)}')">PDF</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function badge(v) {
+  const val = String(v || '').toUpperCase();
+  const c = (val === 'SIM' || val === 'OK') ? 'ok' : (val === 'NAO' || val === 'NOK') ? 'nok' : 'warn';
+  const label = val === 'NAO' ? 'NÃO' : (v || '-');
+  return `<span class="badge ${c}">${escapeHtml(label)}</span>`;
+}
+
+function checkBox(v, expected) {
+  return String(v || '').toUpperCase() === expected ? '☑' : '☐';
+}
+
+async function carregarPendencias() {
+  try {
+    const rows = await gas('listarPendencias', token(), { centro: $('#pCentro').value, limit: 1000 });
+    if (!rows.length) {
+      $('#pendingTable').innerHTML = '<p class="muted">Nenhuma pendência encontrada.</p>';
+      return;
+    }
+    $('#pendingTable').innerHTML = `
+      <div class="tablewrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Centro</th>
+              <th>Data</th>
+              <th>Líder</th>
+              <th>NOK</th>
+              <th>Pendência</th>
+              <th>Responsável</th>
+              <th>Prazo</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td><b>${escapeHtml(r.ID_REGISTRO)}</b></td>
+                <td>${escapeHtml(r.CENTRO)}</td>
+                <td>${escapeHtml(r.DATA_OPERACAO)}</td>
+                <td>${escapeHtml(r.LIDER_RESPONSAVEL)}</td>
+                <td><span class="badge nok">${r.TOTAL_NOK}</span></td>
+                <td>${escapeHtml(r.PENDENCIA_DESVIO)}</td>
+                <td>${escapeHtml(r.RESPONSAVEL_PENDENCIA)}</td>
+                <td>${escapeHtml(r.PRAZO_PENDENCIA)}</td>
+                <td><button class="btn" onclick="verDetalhe('${escapeHtml(r.ID_REGISTRO)}')">Ver</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function verDetalhe(id) {
+  try {
+    const r = await gas('buscarRegistro', token(), id);
+    $('#detailBody').innerHTML = previewHtml(r);
+    $('#detailModal').classList.add('open');
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+function closeModal() {
+  $('#detailModal').classList.remove('open');
+}
+
+function previewHtml(r) {
+  return `
+    <div class="pdf-title">CHECKLIST DE INÍCIO DE TURNO | ${escapeHtml(r.CENTRO || 'ELGIN MANAUS')}</div>
+    <table class="pdf-grid">
+      <colgroup>
+        <col style="width:34px">
+        <col style="width:42%">
+        <col style="width:48px">
+        <col style="width:48px">
+        <col>
+      </colgroup>
+      <tr>
+        <td colspan="2"><span class="pdf-label">Data:</span> ${escapeHtml(r.DATA_OPERACAO)}</td>
+        <td colspan="2"><span class="pdf-label">Turno:</span> ${escapeHtml(r.TURNO)}</td>
+        <td><span class="pdf-label">Horário de início:</span> ${escapeHtml(r.HORARIO_INICIO || '')}</td>
+      </tr>
+      <tr>
+        <td colspan="3"><span class="pdf-label">Líder responsável:</span> ${escapeHtml(r.LIDER_RESPONSAVEL)}</td>
+        <td colspan="2"><span class="pdf-label">ID Registro:</span> ${escapeHtml(r.ID_REGISTRO)}</td>
+      </tr>
+      <tr>
+        <td colspan="2"><span class="pdf-label">Efetivo previsto:</span> ${escapeHtml(r.EFETIVO_PREVISTO)}</td>
+        <td colspan="2"><span class="pdf-label">Presentes:</span> ${escapeHtml(r.EFETIVO_REAL)}</td>
+        <td><span class="pdf-label">Ausentes:</span> ${escapeHtml(r.EFETIVO_AUSENTE)}</td>
+      </tr>
+      <tr>
+        <th>#</th>
+        <th>Item de verificação</th>
+        <th>OK</th>
+        <th>NOK</th>
+        <th>Observação</th>
+      </tr>
+      ${CHECKS.map((c, i) => `
+        <tr>
+          <td style="text-align:center;font-weight:800">${i + 1}</td>
+          <td>${escapeHtml(c[0])}</td>
+          <td style="text-align:center;font-size:16px">${checkBox(r[c[0]], 'OK')}</td>
+          <td style="text-align:center;font-size:16px">${checkBox(r[c[0]], 'NOK')}</td>
+          <td>${escapeHtml(r[c[1]])}</td>
+        </tr>
+      `).join('')}
+      <tr><td colspan="5" class="pdf-section">META DO TURNO</td></tr>
+      <tr>
+        <td colspan="2"><span class="pdf-label">Volume previsto:</span> ${escapeHtml(r.VOLUME_PREVISTO || '')}</td>
+        <td colspan="2"><span class="pdf-label">Volume/HH meta:</span> ${escapeHtml(r.VOLUME_HH_META || '')}</td>
+        <td><span class="pdf-label">Docas em operação:</span> ${escapeHtml(r.DOCAS_EM_OPERACAO || '___')} / 14</td>
+      </tr>
+      <tr><td colspan="5" class="pdf-section">PENDÊNCIAS / PLANO DE AÇÃO</td></tr>
+      <tr>
+        <td colspan="3" class="pdf-label">Pendência / Desvio</td>
+        <td class="pdf-label" style="text-align:center">Responsável</td>
+        <td class="pdf-label" style="text-align:center">Prazo</td>
+      </tr>
+      <tr>
+        <td colspan="3">${escapeHtml(r.PENDENCIA_DESVIO)}</td>
+        <td style="text-align:center">${escapeHtml(r.RESPONSAVEL_PENDENCIA)}</td>
+        <td style="text-align:center">${escapeHtml(r.PRAZO_PENDENCIA)}</td>
+      </tr>
+      <tr><td colspan="5" class="pdf-section">LIBERAÇÃO DA OPERAÇÃO</td></tr>
+      <tr>
+        <td colspan="2" class="pdf-label">Operação liberada:</td>
+        <td colspan="3">
+          ${checkBox(r.OPERACAO_LIBERADA, 'SIM')} SIM &nbsp;&nbsp;&nbsp;
+          ${checkBox(r.OPERACAO_LIBERADA, 'NAO')} NÃO &nbsp;&nbsp;&nbsp;
+          ${checkBox(r.OPERACAO_LIBERADA, 'PARCIAL')} PARCIAL
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2" class="pdf-label">Horário da liberação:</td>
+        <td colspan="3">${escapeHtml(r.HORARIO_LIBERACAO || '')}</td>
+      </tr>
+      <tr>
+        <td colspan="2" class="pdf-label">Liberado por:</td>
+        <td colspan="3">${escapeHtml(r.LIBERADO_POR)}</td>
+      </tr>
+      <tr>
+        <td colspan="2" class="pdf-label">Observação geral:</td>
+        <td colspan="3">${escapeHtml(r.OBSERVACAO_GERAL)}</td>
+      </tr>
+      <tr>
+        <td colspan="5" class="pdf-rule">Regra: Todo item marcado como NOK deve possuir ação corretiva, responsável e prazo para regularização.</td>
+      </tr>
+    </table>
+  `;
+}
+
+async function buscarPdf() {
+  const id = $('#pdfId').value.trim();
+  if (!id) return toast('Informe o ID_REGISTRO.', true);
+  try {
+    const r = await gas('buscarRegistro', token(), id);
+    currentPdfId = id;
+    $('#pdfPreview').innerHTML = previewHtml(r);
+    $('#pdfPreview').classList.remove('hidden');
+    $('#pdfBtn').disabled = false;
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function baixarPdf() {
+  if (!currentPdfId) return;
+  const b = $('#pdfBtn');
+  setBusy(b, true, 'Gerando');
+  try {
+    const r = await gas('gerarPdfChecklist', token(), currentPdfId);
+    const bytes = Uint8Array.from(atob(r.base64), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: r.mimeType }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = r.fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast('PDF gerado com sucesso.');
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    setBusy(b, false);
+  }
+}
+
+function goPdf(id) {
+  showPage('pdf');
+  $('#pdfId').value = id;
+  buscarPdf();
+}
+
+init();
+</script>
+</body>
+</html>
