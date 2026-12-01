@@ -27,7 +27,7 @@
     .input,.select,.textarea{width:100%;border:1px solid var(--border);border-radius:10px;padding:11px 12px;background:#fff;outline:none}
     .input:focus,.select:focus,.textarea:focus{border-color:#5b8def;box-shadow:0 0 0 3px rgba(37,99,235,.10)}
     .textarea{min-height:76px;resize:vertical}
-    .btn{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer;background:#e8eef6;color:#173b5b}
+    .btn{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer;background:#e8eef6;color:#173b5b;display:inline-flex;align-items:center;justify-content:center;gap:6px}
     .btn.primary{background:var(--blue);color:#fff}
     .btn.success{background:var(--ok);color:#fff}
     .btn.danger{background:var(--nok);color:#fff}
@@ -35,18 +35,25 @@
     .btn:disabled{opacity:.55;cursor:not-allowed}
     .wide{width:100%}
     .app{min-height:100vh}
-    .sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:var(--nav);color:#fff;padding:18px 12px;z-index:20;overflow:auto}
-    .side-title{padding:8px 10px 20px;font-weight:900;font-size:20px}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:260px;background:var(--nav);color:#fff;padding:18px 12px;z-index:40;overflow:auto}
+    .side-head{display:flex;align-items:flex-start;justify-content:space-between;padding:8px 10px 20px}
+    .side-title{font-weight:900;font-size:20px}
     .side-title small{display:block;color:#b8c9d8;font-size:11px;margin-top:3px}
+    .close-side{display:none;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:8px;width:34px;height:34px;font-size:18px;font-weight:900;cursor:pointer}
+    .backdrop{position:fixed;inset:0;background:rgba(10,25,41,.55);z-index:30;display:none}
+    .backdrop.show{display:block}
     .menu{display:grid;gap:6px}
     .menu button{width:100%;text-align:left;border:0;background:transparent;color:#dce8f1;border-radius:10px;padding:12px;cursor:pointer;font-weight:700}
     .menu button:hover,.menu button.active{background:#fff;color:var(--nav)}
     .userbox{margin-top:22px;border-top:1px solid rgba(255,255,255,.15);padding:16px 10px;font-size:13px}
     .userbox b{display:block}
     .userbox span{color:#c7d7e4}
-    .main{margin-left:250px;min-height:100vh}
-    .topbar{height:66px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:10}
+    .main{margin-left:260px;min-height:100vh}
+    .topbar{height:66px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:20;gap:10px}
     .topbar h2{margin:0;font-size:20px}
+    .top-right{display:flex;align-items:center;gap:10px}
+    .refresh-btn{padding:8px 12px;font-size:13px;background:#eef4fb;color:var(--nav);border:1px solid #d3e1f1}
+    .refresh-btn:hover{background:#dfeaf8}
     .content{padding:22px;max-width:1600px;margin:auto}
     .page{display:none}
     .page.active{display:block}
@@ -57,7 +64,16 @@
     .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
     .kpi{background:#fff;border:1px solid var(--border);border-radius:14px;padding:17px}
     .kpi span{color:var(--muted);font-size:12px;font-weight:800}
-    .kpi strong{display:block;font-size:28px;margin-top:7px}
+    .kpi strong{display:block;font-size:26px;margin-top:6px}
+    .kpi small{display:block;color:var(--muted);font-size:11px;margin-top:4px;font-weight:600}
+    .center-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:18px}
+    .center-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;border-left:5px solid var(--nav2)}
+    .center-card.fab{border-left-color:#0d9488}
+    .center-card h4{margin:0 0 10px;font-size:15px;color:var(--nav)}
+    .center-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+    .center-stats div{background:#f8fafc;border-radius:8px;padding:8px 4px}
+    .center-stats span{display:block;font-size:11px;color:var(--muted);font-weight:700}
+    .center-stats b{font-size:16px}
     .section-title{background:#e8f0f8;color:#173b5b;padding:10px 12px;border-radius:9px;font-weight:900;margin:18px 0 12px}
     .checks{display:grid;gap:10px}
     .check-row{display:grid;grid-template-columns:42px minmax(230px,1fr) 180px minmax(230px,1fr);gap:10px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:10px;transition:border-color .15s,background .15s}
@@ -72,7 +88,7 @@
     .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
     .toolbar .field{margin:0;min-width:145px}
     .tablewrap{overflow:auto;border:1px solid var(--border);border-radius:12px}
-    .table{width:100%;border-collapse:collapse;min-width:1000px}
+    .table{width:100%;border-collapse:collapse;min-width:960px}
     .table th{background:#eaf1f8;color:#25445f;text-align:left;font-size:12px;padding:11px;white-space:nowrap}
     .table td{padding:10px;border-top:1px solid var(--border);font-size:13px}
     .badge{display:inline-block;padding:5px 8px;border-radius:999px;font-size:11px;font-weight:900;background:#edf2f7}
@@ -88,7 +104,7 @@
     .toast{position:fixed;right:20px;bottom:20px;z-index:200;background:#172b3d;color:#fff;padding:13px 16px;border-radius:10px;box-shadow:var(--shadow);display:none;max-width:400px;font-weight:600}
     .toast.show{display:block}
     .toast.error{background:#a82323}
-    .spinner{width:18px;height:18px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;display:inline-block;animation:spin .7s linear infinite}
+    .spinner{width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;display:inline-block;animation:spin .7s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
     .mobile-btn{display:none}
     .pdf-sheet{background:#fff;border:1px solid #aaa;padding:18px;max-width:850px;margin:auto}
@@ -101,20 +117,25 @@
     .pdf-rule{background:#fce4d6;color:#9c0006;font-weight:800;padding:8px}
     @media(max-width:1050px){
       .kpis{grid-template-columns:repeat(2,1fr)}
+      .center-cards{grid-template-columns:1fr}
       .check-row{grid-template-columns:42px 1fr}
       .check-row>.seg,.check-row>.input{grid-column:2}
       .c2,.c3,.c4,.c6,.c8{grid-column:span 6}
     }
     @media(max-width:760px){
-      .sidebar{transform:translateX(-100%);transition:.2s}
-      .sidebar.open{transform:none}
+      .sidebar{transform:translateX(-100%);transition:transform .22s ease;width:270px;box-shadow:8px 0 30px rgba(0,0,0,.3)}
+      .sidebar.open{transform:translateX(0)}
+      .close-side{display:inline-grid;place-items:center}
       .main{margin-left:0}
       .mobile-btn{display:inline-flex}
       .content{padding:12px}
       .topbar{padding:0 12px}
+      .topbar h2{font-size:17px}
+      #clock{display:none}
       .grid{grid-template-columns:1fr}
       .c2,.c3,.c4,.c6,.c8,.c12{grid-column:1}
       .kpis{grid-template-columns:1fr 1fr}
+      .kpi strong{font-size:22px}
       .check-row{grid-template-columns:34px 1fr}
       .toolbar{display:grid;grid-template-columns:1fr}
       .toolbar .field{min-width:0}
@@ -149,8 +170,12 @@
 </div>
 
 <div id="appView" class="app hidden">
+  <div id="sideBackdrop" class="backdrop" onclick="closeMenu()"></div>
   <aside id="sidebar" class="sidebar">
-    <div class="side-title">CHECKINTURNO<small>ELGIN MANAUS • CD &amp; FÁBRICA</small></div>
+    <div class="side-head">
+      <div class="side-title">CHECKINTURNO<small>ELGIN MANAUS • CD &amp; FÁBRICA</small></div>
+      <button type="button" class="close-side" onclick="closeMenu()" aria-label="Fechar menu">✕</button>
+    </div>
     <nav class="menu">
       <button data-page="dashboard">▦ Dashboard</button>
       <button data-page="novo" data-roles="ADMIN,LIDER">＋ Novo checklist</button>
@@ -168,10 +193,13 @@
   <main class="main">
     <header class="topbar">
       <div style="display:flex;gap:10px;align-items:center">
-        <button class="btn mobile-btn" onclick="toggleMenu()">☰</button>
+        <button type="button" class="btn mobile-btn" onclick="openMenu()" aria-label="Abrir menu">☰</button>
         <h2 id="pageTitle">Dashboard</h2>
       </div>
-      <span id="clock" class="muted"></span>
+      <div class="top-right">
+        <button id="refreshBtn" type="button" class="btn refresh-btn" onclick="atualizarPaginaAtual()" title="Atualizar dados">↻ Atualizar</button>
+        <span id="clock" class="muted"></span>
+      </div>
     </header>
 
     <div class="content">
@@ -179,12 +207,21 @@
       <section id="page-dashboard" class="page">
         <div class="card">
           <div class="toolbar">
-            <div class="field" style="min-width:220px">
+            <div class="field" style="min-width:210px">
               <label>CENTRO OPERACIONAL</label>
               <select id="dCentro" class="select" onchange="loadDashboard()">
                 <option value="">Todos (CD + Fábrica)</option>
                 <option value="CD ELGIN MANAUS">CD ELGIN MANAUS</option>
                 <option value="FÁBRICA ELGIN MANAUS">FÁBRICA ELGIN MANAUS</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>TURNO</label>
+              <select id="dTurno" class="select" onchange="loadDashboard()">
+                <option value="">Todos os turnos</option>
+                <option>1º TURNO</option>
+                <option>2º TURNO</option>
+                <option>3º TURNO</option>
               </select>
             </div>
             <div class="field">
@@ -195,20 +232,36 @@
               <label>DATA FINAL</label>
               <input id="dFim" type="date" class="input">
             </div>
-            <button class="btn primary" onclick="loadDashboard()">Filtrar</button>
-            <button class="btn" onclick="limparFiltroDash()">Limpar</button>
+            <button type="button" class="btn primary" onclick="loadDashboard()">Filtrar</button>
+            <button type="button" class="btn" onclick="filtroHojeDash()">Hoje</button>
+            <button type="button" class="btn ghost" onclick="limparFiltroDash()">Todo histórico</button>
           </div>
         </div>
+
         <div id="kpis" class="kpis"></div>
+        <div id="centerComparison" class="center-cards"></div>
+
         <div class="grid">
+          <div class="card c6">
+            <h3>Evolução diária da conformidade (%)</h3>
+            <canvas id="chartEvolucao"></canvas>
+          </div>
           <div class="card c6">
             <h3>Checklists por turno</h3>
             <canvas id="chartTurnos"></canvas>
           </div>
-          <div class="card c6">
-            <h3>Itens com maior NOK</h3>
-            <canvas id="chartNok"></canvas>
+          <div class="card c12">
+            <h3>Top itens com maior incidência de NOK</h3>
+            <canvas id="chartNok" style="max-height:280px"></canvas>
           </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h3 style="margin:0">Últimas pendências / desvios críticos</h3>
+            <button type="button" class="btn" onclick="showPage('pendencias')">Ver todas</button>
+          </div>
+          <div id="dashPendingBox"></div>
         </div>
       </section>
 
@@ -371,7 +424,7 @@
                 <option>3º TURNO</option>
               </select>
             </div>
-            <button class="btn primary" onclick="carregarRegistros()">Buscar</button>
+            <button type="button" class="btn primary" onclick="carregarRegistros()">Buscar</button>
           </div>
         </div>
         <div class="card">
@@ -392,7 +445,7 @@
                 <option value="FÁBRICA ELGIN MANAUS">FÁBRICA ELGIN MANAUS</option>
               </select>
             </div>
-            <button class="btn primary" onclick="carregarPendencias()">Atualizar</button>
+            <button type="button" class="btn primary" onclick="carregarPendencias()">Atualizar</button>
           </div>
         </div>
         <div class="card">
@@ -409,8 +462,8 @@
               <label>ID_REGISTRO</label>
               <input id="pdfId" class="input" placeholder="Ex.: CHK-20261201-0001">
             </div>
-            <button class="btn primary" onclick="buscarPdf()">Buscar registro</button>
-            <button id="pdfBtn" class="btn success" onclick="baixarPdf()" disabled>Baixar PDF</button>
+            <button type="button" class="btn primary" onclick="buscarPdf()">Buscar registro</button>
+            <button id="pdfBtn" type="button" class="btn success" onclick="baixarPdf()" disabled>Baixar PDF</button>
           </div>
         </div>
         <div id="pdfPreview" class="pdf-sheet hidden"></div>
@@ -423,7 +476,7 @@
   <div class="modal-box">
     <div class="modal-head">
       <h3>Detalhes do registro</h3>
-      <button class="btn" onclick="closeModal()">Fechar</button>
+      <button type="button" class="btn" onclick="closeModal()">Fechar</button>
     </div>
     <div id="detailBody"></div>
   </div>
@@ -450,7 +503,7 @@ const CHECKS = [
   ['Prioridades e riscos alinhados com a equipe', 'PRIORIDADES_OBSERVACAO']
 ];
 
-let session = null, currentPdfId = '', chartTurnos = null, chartNok = null;
+let session = null, currentPage = 'dashboard', currentPdfId = '', chartTurnos = null, chartNok = null, chartEvolucao = null;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const API_URL = 'https://script.google.com/macros/s/AKfycbwGE8zMpL3ijixUaIWQwZQAIxIqytZxMRScTBZzYI5yXmycfiu7TS61nMMrETdYvN7rPw/exec';
 
@@ -559,6 +612,11 @@ function setBusy(btn, busy, text) {
   }
 }
 
+function todayIso() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
 function makeChecks() {
   $('#checksBox').innerHTML = CHECKS.map((c, i) => `
     <div class="check-row" id="row-check-${i}">
@@ -622,10 +680,11 @@ async function init() {
 }
 
 function setDate() {
-  const d = new Date();
-  const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const iso = todayIso();
   const el = document.querySelector('[name="DATA_OPERACAO"]');
   if (el && !el.value) el.value = iso;
+  if ($('#dIni') && !$('#dIni').value) $('#dIni').value = iso;
+  if ($('#dFim') && !$('#dFim').value) $('#dFim').value = iso;
 }
 
 function updateClock() {
@@ -657,6 +716,7 @@ function openApp() {
   $('#sideUser').textContent = session.user;
   $('#sideRole').textContent = session.permission;
   $$('[data-roles]').forEach(x => x.classList.toggle('hidden', !x.dataset.roles.split(',').includes(session.permission)));
+  setDate();
   showPage(session.permission === 'LIDER' ? 'novo' : 'dashboard');
 }
 
@@ -666,7 +726,18 @@ async function sair() {
   location.reload();
 }
 
+function openMenu() {
+  $('#sidebar').classList.add('open');
+  $('#sideBackdrop').classList.add('show');
+}
+
+function closeMenu() {
+  $('#sidebar').classList.remove('open');
+  $('#sideBackdrop').classList.remove('show');
+}
+
 function showPage(name) {
+  currentPage = name;
   $$('.page').forEach(x => x.classList.remove('active'));
   $('#page-' + name).classList.add('active');
   $$('.menu button').forEach(x => x.classList.toggle('active', x.dataset.page === name));
@@ -677,14 +748,28 @@ function showPage(name) {
     pendencias: 'Pendências',
     pdf: 'Gerar PDF'
   })[name];
-  $('#sidebar').classList.remove('open');
+  closeMenu();
   if (name === 'dashboard') loadDashboard();
   if (name === 'registros') carregarRegistros();
   if (name === 'pendencias') carregarPendencias();
 }
 
+async function atualizarPaginaAtual() {
+  const btn = $('#refreshBtn');
+  setBusy(btn, true, 'Atualizando');
+  try {
+    await retryQueue();
+    if (currentPage === 'dashboard') await loadDashboard();
+    else if (currentPage === 'registros') await carregarRegistros();
+    else if (currentPage === 'pendencias') await carregarPendencias();
+    else if (currentPage === 'pdf' && $('#pdfId').value.trim()) await buscarPdf();
+    toast('Dados atualizados.');
+  } finally {
+    setBusy(btn, false);
+  }
+}
+
 $$('.menu button[data-page]').forEach(b => b.onclick = () => showPage(b.dataset.page));
-function toggleMenu() { $('#sidebar').classList.toggle('open'); }
 
 function calcReal() {
   const p = Number($('#previsto').value || 0), a = Number($('#ausente').value || 0);
@@ -699,7 +784,8 @@ function formObject(form) {
 
 function resetForm() {
   $('#checklistForm').reset();
-  setDate();
+  const el = document.querySelector('[name="DATA_OPERACAO"]');
+  if (el) el.value = todayIso();
   calcReal();
   $$('#checksBox .check-row').forEach(r => r.classList.remove('missing'));
   $$('#checksBox input[type=radio]').forEach(x => x.checked = false);
@@ -715,6 +801,10 @@ function validarFormulario(data) {
   if (data.EFETIVO_PREVISTO === '' || Number(data.EFETIVO_PREVISTO) < 0) return 'Informe o efetivo previsto.';
   if (data.EFETIVO_AUSENTE === '' || Number(data.EFETIVO_AUSENTE) < 0) return 'Informe o efetivo ausente.';
   if (Number(data.EFETIVO_AUSENTE) > Number(data.EFETIVO_PREVISTO)) return 'Efetivo ausente não pode ser maior que o efetivo previsto.';
+
+  if (data.DOCAS_EM_OPERACAO !== '' && (Number(data.DOCAS_EM_OPERACAO) < 0 || Number(data.DOCAS_EM_OPERACAO) > 14)) {
+    return 'Docas em operação deve estar entre 0 e 14.';
+  }
 
   let faltantes = [];
   let nokSemObs = [];
@@ -809,8 +899,16 @@ $('#checklistForm').addEventListener('submit', async e => {
   }
 });
 
+function filtroHojeDash() {
+  const iso = todayIso();
+  $('#dIni').value = iso;
+  $('#dFim').value = iso;
+  loadDashboard();
+}
+
 function limparFiltroDash() {
   $('#dCentro').value = '';
+  $('#dTurno').value = '';
   $('#dIni').value = '';
   $('#dFim').value = '';
   loadDashboard();
@@ -820,29 +918,75 @@ async function loadDashboard() {
   try {
     const filters = {
       centro: $('#dCentro').value,
+      turno: $('#dTurno').value,
       dataInicial: $('#dIni').value,
       dataFinal: $('#dFim').value
     };
     const d = await gas('obterDashboard', token(), filters);
-    $('#kpis').innerHTML = [
-      ['Checklists', d.totalChecklists],
-      ['Conformidade', d.conformidade + '%'],
-      ['Total NOK', d.totalNok],
-      ['Efetivo real', d.efetivoReal],
-      ['Liberadas', d.liberadas],
-      ['Não liberadas', d.naoLiberadas],
-      ['Ausentes', d.efetivoAusente],
-      ['Docas em operação', d.docasEmOperacao]
-    ].map(x => `<div class="kpi"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+    const maxDocas = d.maxDocas || 14;
+    const docasTexto = d.docasUltimoTurno !== null
+      ? `${d.docasUltimoTurno} / ${maxDocas}`
+      : `0 / ${maxDocas}`;
+    const docasSub = `Média do período: ${d.docasMedia ?? 0} / ${maxDocas}`;
 
+    $('#kpis').innerHTML = [
+      ['Checklists', d.totalChecklists, `${d.liberadas} lib. • ${d.parciais || 0} parc. • ${d.naoLiberadas} não lib.`],
+      ['Conformidade', d.conformidade + '%', `${d.totalOk} OK • ${d.totalNok} NOK`],
+      ['Taxa de liberação', (d.taxaLiberacao ?? 0) + '%', 'Turnos liberados integralmente'],
+      ['Docas em operação', docasTexto, docasSub],
+      ['Total NOK', d.totalNok, 'Itens não conformes no período'],
+      ['Efetivo real', d.efetivoReal, `Previsto: ${d.efetivoPrevisto}`],
+      ['Ausentes', d.efetivoAusente, `Absenteísmo: ${d.taxaAbsenteismo ?? 0}%`],
+      ['Volume previsto', d.volumePrevisto, 'Soma do volume programado']
+    ].map(x => `<div class="kpi"><span>${x[0]}</span><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join('');
+
+    // Comparativo CD vs Fábrica
+    const centros = ['CD ELGIN MANAUS', 'FÁBRICA ELGIN MANAUS'];
+    const comp = d.comparativoCentro || {};
+    $('#centerComparison').innerHTML = centros.map((c, idx) => {
+      const info = comp[c] || { checklists: 0, conformidade: 0, nok: 0, liberadas: 0 };
+      return `
+        <div class="center-card ${idx === 1 ? 'fab' : ''}">
+          <h4>${c}</h4>
+          <div class="center-stats">
+            <div><span>Checklists</span><b>${info.checklists}</b></div>
+            <div><span>Conformidade</span><b>${info.conformidade}%</b></div>
+            <div><span>Total NOK</span><b style="color:var(--nok)">${info.nok}</b></div>
+            <div><span>Liberadas</span><b style="color:var(--ok)">${info.liberadas}</b></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (chartEvolucao) chartEvolucao.destroy();
     if (chartTurnos) chartTurnos.destroy();
     if (chartNok) chartNok.destroy();
+
+    const evo = d.evolucaoDiaria || [];
+    chartEvolucao = new Chart($('#chartEvolucao'), {
+      type: 'line',
+      data: {
+        labels: evo.map(x => x.data),
+        datasets: [{
+          label: 'Conformidade (%)',
+          data: evo.map(x => x.conformidade),
+          borderColor: '#16803c',
+          backgroundColor: 'rgba(22,128,60,.14)',
+          fill: true,
+          tension: 0.25
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: { y: { min: 0, max: 100 } }
+      }
+    });
 
     chartTurnos = new Chart($('#chartTurnos'), {
       type: 'bar',
       data: {
-        labels: Object.keys(d.porTurno),
-        datasets: [{ label: 'Checklists', data: Object.values(d.porTurno), backgroundColor: '#2563eb' }]
+        labels: Object.keys(d.porTurno || {}),
+        datasets: [{ label: 'Checklists', data: Object.values(d.porTurno || {}), backgroundColor: '#2563eb' }]
       },
       options: { responsive: true }
     });
@@ -850,11 +994,52 @@ async function loadDashboard() {
     chartNok = new Chart($('#chartNok'), {
       type: 'bar',
       data: {
-        labels: Object.keys(d.nokPorItem),
-        datasets: [{ label: 'NOK', data: Object.values(d.nokPorItem), backgroundColor: '#c62828' }]
+        labels: Object.keys(d.nokPorItem || {}),
+        datasets: [{ label: 'Ocorrências NOK', data: Object.values(d.nokPorItem || {}), backgroundColor: '#c62828' }]
       },
       options: { indexAxis: 'y', responsive: true }
     });
+
+    // Painel rápido de últimas pendências críticas
+    const pend = d.ultimasPendencias || [];
+    if (!pend.length) {
+      $('#dashPendingBox').innerHTML = '<p class="muted">Nenhuma pendência ou item NOK no filtro selecionado.</p>';
+    } else {
+      $('#dashPendingBox').innerHTML = `
+        <div class="tablewrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Centro</th>
+                <th>Data / Turno</th>
+                <th>Líder</th>
+                <th>NOK</th>
+                <th>Pendência / Desvio</th>
+                <th>Responsável</th>
+                <th>Prazo</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${pend.map(p => `
+                <tr>
+                  <td><b>${escapeHtml(p.ID_REGISTRO)}</b></td>
+                  <td>${escapeHtml(p.CENTRO)}</td>
+                  <td>${escapeHtml(p.DATA_OPERACAO)} • ${escapeHtml(p.TURNO)}</td>
+                  <td>${escapeHtml(p.LIDER_RESPONSAVEL)}</td>
+                  <td><span class="badge nok">${p.TOTAL_NOK}</span></td>
+                  <td>${escapeHtml(p.PENDENCIA_DESVIO || (p.ITENS_NOK || []).join(', '))}</td>
+                  <td>${escapeHtml(p.RESPONSAVEL_PENDENCIA || '-')}</td>
+                  <td>${escapeHtml(p.PRAZO_PENDENCIA || '-')}</td>
+                  <td><button type="button" class="btn" onclick="verDetalhe('${escapeHtml(p.ID_REGISTRO)}')">Ver</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
   } catch (e) {
     toast(e.message, true);
   }
@@ -913,8 +1098,8 @@ function recordsTable(rows) {
               <td><span class="badge nok">${r.TOTAL_NOK}</span></td>
               <td>${badge(r.OPERACAO_LIBERADA)}</td>
               <td class="actions">
-                <button class="btn" onclick="verDetalhe('${escapeHtml(r.ID_REGISTRO)}')">Ver</button>
-                <button class="btn success" onclick="goPdf('${escapeHtml(r.ID_REGISTRO)}')">PDF</button>
+                <button type="button" class="btn" onclick="verDetalhe('${escapeHtml(r.ID_REGISTRO)}')">Ver</button>
+                <button type="button" class="btn success" onclick="goPdf('${escapeHtml(r.ID_REGISTRO)}')">PDF</button>
               </td>
             </tr>
           `).join('')}
@@ -969,7 +1154,7 @@ async function carregarPendencias() {
                 <td>${escapeHtml(r.PENDENCIA_DESVIO)}</td>
                 <td>${escapeHtml(r.RESPONSAVEL_PENDENCIA)}</td>
                 <td>${escapeHtml(r.PRAZO_PENDENCIA)}</td>
-                <td><button class="btn" onclick="verDetalhe('${escapeHtml(r.ID_REGISTRO)}')">Ver</button></td>
+                <td><button type="button" class="btn" onclick="verDetalhe('${escapeHtml(r.ID_REGISTRO)}')">Ver</button></td>
               </tr>
             `).join('')}
           </tbody>
