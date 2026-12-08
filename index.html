@@ -69,6 +69,7 @@
     .center-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:18px}
     .center-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;border-left:5px solid var(--nav2)}
     .center-card.fab{border-left-color:#0d9488}
+    .center-card.g5{border-left-color:#7c3aed}
     .center-card h4{margin:0 0 10px;font-size:15px;color:var(--nav)}
     .center-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
     .center-stats div{background:#f8fafc;border-radius:8px;padding:8px 4px}
@@ -210,9 +211,10 @@
             <div class="field" style="min-width:210px">
               <label>CENTRO OPERACIONAL</label>
               <select id="dCentro" class="select" onchange="loadDashboard()">
-                <option value="">Todos (CD + Fábrica)</option>
+                <option value="">Todos</option>
                 <option value="CD ELGIN MANAUS">CD ELGIN MANAUS</option>
                 <option value="FÁBRICA ELGIN MANAUS">FÁBRICA ELGIN MANAUS</option>
+                <option value="G5">G5</option>
               </select>
             </div>
             <div class="field">
@@ -277,6 +279,7 @@
                   <option value="">Selecione o centro</option>
                   <option value="CD ELGIN MANAUS">CD ELGIN MANAUS</option>
                   <option value="FÁBRICA ELGIN MANAUS">FÁBRICA ELGIN MANAUS</option>
+                  <option value="G5">G5</option>
                 </select>
               </div>
               <div class="field c3">
@@ -401,6 +404,7 @@
                 <option value="">Todos</option>
                 <option value="CD ELGIN MANAUS">CD ELGIN MANAUS</option>
                 <option value="FÁBRICA ELGIN MANAUS">FÁBRICA ELGIN MANAUS</option>
+                <option value="G5">G5</option>
               </select>
             </div>
             <div class="field">
@@ -443,6 +447,7 @@
                 <option value="">Todos</option>
                 <option value="CD ELGIN MANAUS">CD ELGIN MANAUS</option>
                 <option value="FÁBRICA ELGIN MANAUS">FÁBRICA ELGIN MANAUS</option>
+                <option value="G5">G5</option>
               </select>
             </div>
             <button type="button" class="btn primary" onclick="carregarPendencias()">Atualizar</button>
@@ -793,7 +798,7 @@ function resetForm() {
 }
 
 function validarFormulario(data) {
-  if (!data.CENTRO) return 'Selecione o centro operacional (CD ELGIN MANAUS ou FÁBRICA ELGIN MANAUS).';
+  if (!data.CENTRO) return 'Selecione o centro operacional (CD ELGIN MANAUS, FÁBRICA ELGIN MANAUS ou G5).';
   if (!data.DATA_OPERACAO) return 'Informe a data da operação.';
   if (!data.TURNO) return 'Selecione o turno.';
   if (!data.HORARIO_INICIO) return 'Informe o horário de início.';
@@ -940,13 +945,13 @@ async function loadDashboard() {
       ['Volume previsto', d.volumePrevisto, 'Soma do volume programado']
     ].map(x => `<div class="kpi"><span>${x[0]}</span><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join('');
 
-    // Comparativo CD vs Fábrica
-    const centros = ['CD ELGIN MANAUS', 'FÁBRICA ELGIN MANAUS'];
+    // Comparativo CD vs Fábrica vs G5
+    const centros = ['CD ELGIN MANAUS', 'FÁBRICA ELGIN MANAUS', 'G5'];
     const comp = d.comparativoCentro || {};
     $('#centerComparison').innerHTML = centros.map((c, idx) => {
       const info = comp[c] || { checklists: 0, conformidade: 0, nok: 0, liberadas: 0 };
       return `
-        <div class="center-card ${idx === 1 ? 'fab' : ''}">
+        <div class="center-card ${idx === 1 ? 'fab' : (idx === 2 ? 'g5' : '')}">
           <h4>${c}</h4>
           <div class="center-stats">
             <div><span>Checklists</span><b>${info.checklists}</b></div>
